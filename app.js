@@ -27,6 +27,16 @@ function el(tag, cls, text) {
 const COLORS = ['#8e3fc0', '#0a9e0a', '#e00000', '#dd7a1f', '#3f5bb5', '#1c7a6e', '#77736b', '#b0336b', '#0b7bb0', '#8a6d1d'];
 // 팀원은 삭제하지 않으므로 순번으로 색을 정해도 바뀌지 않는다.
 const colorOf = id => id === 'common' ? '#161616' : COLORS[data.members.filter(m => m.id !== 'common').findIndex(m => m.id === id) % COLORS.length];
+// 팀즈 탭 안에서는 브라우저의 alert/confirm이 막히므로 자체 창을 쓴다. 확인을 누르면 true.
+function ask(message, withCancel) {
+  const dlg = $('msgDlg');
+  $('msgText').textContent = message;
+  $('msgCancel').hidden = !withCancel;
+  dlg.returnValue = '';
+  if (!dlg.open) dlg.showModal();
+  return new Promise(done => (dlg.onclose = () => done(dlg.returnValue === 'ok')));
+}
+
 const activeMembers = () => [...data.members.filter(m => m.active && m.id !== 'common'), ...data.members.filter(m => m.id === 'common')];
 const people = () => activeMembers().filter(m => m.id !== 'common');
 const shownMembers = () => activeMembers().filter(m => !hidden.has(m.id));
@@ -283,7 +293,7 @@ const linkedMember = () => myUpn && data.members.find(m => (m.upn || '').toLower
 
 function openItem(item, day, time, owner) {
   const mine = $('me').value;
-  if (!item && !mine) return alert(sso ? '팀원으로 등록된 계정만 일정을 등록할 수 있습니다.' : '먼저 위의 "나"에서 본인을 선택해 주세요.');
+  if (!item && !mine) return ask(sso ? '팀원으로 등록된 계정만 일정을 등록할 수 있습니다.' : '먼저 위의 "나"에서 본인을 선택해 주세요.');
   editing = item;
   newOwner = owner || mine;
   const readOnly = !!item && item.memberId !== mine && item.memberId !== 'common';
@@ -347,7 +357,7 @@ async function refresh() {
 }
 
 async function act(fn) {
-  try { await fn(); } catch (e) { alert(e.message); }
+  try { await fn(); } catch (e) { ask(e.message); }
   await refresh();
   if ($('memberDlg').open) renderMembers();
 }
@@ -374,12 +384,12 @@ $('itemForm').onsubmit = e => {
   e.preventDefault();
   const kind = $('fKind').value;
   const title = $('fTitle').value.trim();
-  if (kind === 'work' && !title) return alert('업무 내용을 입력해 주세요.');
-  if ($('fEnd').value < $('fStart').value) return alert('종료일이 시작일보다 빠릅니다.');
+  if (kind === 'work' && !title) return ask('업무 내용을 입력해 주세요.');
+  if ($('fEnd').value < $('fStart').value) return ask('종료일이 시작일보다 빠릅니다.');
   const allDay = $('fAllDay').checked;
   const startTime = allDay ? '' : $('fStartTime').value, endTime = allDay ? '' : $('fEndTime').value;
-  if (!allDay && (!startTime || !endTime)) return alert('시작·종료 시각을 입력해 주세요.');
-  if (!allDay && $('fStart').value === $('fEnd').value && startTime >= endTime) return alert('종료 시각이 시작 시각보다 늦어야 합니다.');
+  if (!allDay && (!startTime || !endTime)) return ask('시작·종료 시각을 입력해 주세요.');
+  if (!allDay && $('fStart').value === $('fEnd').value && startTime >= endTime) return ask('종료 시각이 시작 시각보다 늦어야 합니다.');
   const record = {
     ...(editing || {}), memberId: editing?.memberId || $('fOwner').value, kind, title,
     type: kind === 'attendance' ? $('fType').value : '',
@@ -388,8 +398,8 @@ $('itemForm').onsubmit = e => {
   $('itemDlg').close();
   act(() => Store.save('items', record));
 };
-$('delBtn').onclick = () => {
-  if (!confirm('이 일정을 삭제할까요?')) return;
+$('delBtn').onclick = async () => {
+  if (!await ask('이 일정을 삭제할까요?', true)) return;
   $('itemDlg').close();
   act(() => Store.removeItem(editing.id));
 };
@@ -403,12 +413,12 @@ $('memberForm').onsubmit = e => {
   act(() => Store.save('members', { name, upn: '', active: true }));
 };
 document.querySelectorAll('[data-close]').forEach(b => (b.onclick = () => b.closest('dialog').close()));
-$('me').onchange = () => {
+$('me').onchange = async () => {
   const m = data.members.find(x => x.id === $('me').value);
   if (myUpn && m) {
     // 팀즈 안: 한 번 고르면 계정에 고정한다. 바꾸려면 팀원 관리에서 이메일을 지운다.
-    if (m.upn) { alert('이미 다른 계정에 연결된 팀원입니다. 팀원 관리에서 이메일을 확인해 주세요.'); return render(); }
-    if (!confirm(`내 팀즈 계정을 '${m.name}'(으)로 고정할까요?`)) return render();
+    if (m.upn) { ask('이미 다른 계정에 연결된 팀원입니다. 팀원 관리에서 이메일을 확인해 주세요.'); return render(); }
+    if (!await ask(`내 팀즈 계정을 '${m.name}'(으)로 고정할까요?`, true)) return render();
     return act(() => Store.save('members', { ...m, upn: myUpn }));
   }
   meId = $('me').value;
