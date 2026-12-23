@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>팀 일정</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="banner" hidden></div>
+<div class="top">
+  <input type="search" id="search" placeholder="검색" aria-label="일정 검색">
+  <div id="legend"></div>
+  <label>나 <select id="me"></select></label>
+  <button id="membersBtn">팀원 관리</button>
+</div>
+<header>
+  <button id="addBtn" class="primary">+ 일정</button>
+  <div class="nav">
+    <button id="prev" aria-label="이전">‹</button>
+    <strong id="period"></strong>
+    <button id="next" aria-label="다음">›</button>
+  </div>
+  <button id="todayBtn">오늘</button>
+  <div class="tabs">
+    <button data-view="day">일</button><button data-view="week">주</button><button data-view="month">월</button><button data-view="agenda">일정</button><button data-view="timeline">타임라인</button>
+  </div>
+</header>
+<section id="today"></section>
+<main id="view"></main>
+
+<dialog id="itemDlg">
+  <form method="dialog" id="itemForm">
+    <h3 id="itemTitle">일정 등록</h3>
+    <label>담당자 <select id="fOwner"></select></label>
+    <label>구분 <select id="fKind"><option value="work">업무</option><option value="attendance">근태</option></select></label>
+    <label id="typeRow">근태 상태 <select id="fType"></select></label>
+    <label>내용 <input id="fTitle" maxlength="200"></label>
+    <label>시작일 <input type="date" id="fStart" required></label>
+    <label>종료일 <input type="date" id="fEnd" required></label>
+    <label class="inline"><input type="checkbox" id="fAllDay"> 종일</label>
+    <div class="row" id="timeRow">
+      <label>시작 시각 <input type="time" id="fStartTime"></label>
+      <label>종료 시각 <input type="time" id="fEndTime"></label>
+    </div>
+    <label id="doneRow" class="inline"><input type="checkbox" id="fDone"> 완료</label>
+    <menu>
+      <button type="button" id="delBtn" class="danger">삭제</button>
+      <button type="button" data-close>닫기</button>
+      <button type="submit" id="saveBtn" class="primary">저장</button>
+    </menu>
+  </form>
+</dialog>
+
+<dialog id="memberDlg">
+  <h3>팀원 관리</h3>
+  <p class="hint">체크를 풀면 화면에서 숨깁니다. 기록은 남습니다.<br>이메일은 팀즈 계정과 연결하는 데 씁니다. 잘못 연결했으면 지우세요.</p>
+  <div id="memberList"></div>
+  <form id="memberForm" class="row">
+    <input id="newName" placeholder="새 팀원 이름" maxlength="30" required>
+    <button type="submit">추가</button>
+  </form>
+  <menu><button type="button" data-close>닫기</button></menu>
+</dialog>
+
+<script src="https://res.cdn.office.net/teams-js/2.48.0/js/MicrosoftTeams.min.js"
+  integrity="sha384-/Wkorl2FOOvi9PzFSf8fmiTS8SFTMOlR3mKqmOI4Rc6tra6JqJvmlssRiYqDOMjD"
+  crossorigin="anonymous"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

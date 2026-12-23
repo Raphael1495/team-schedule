@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>팀 일정 탭 추가</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<h3>팀 일정</h3>
+<p>아래 <b>저장</b>을 누르면 이 채팅에 팀 일정 탭이 추가됩니다.</p>
+<script src="https://res.cdn.office.net/teams-js/2.48.0/js/MicrosoftTeams.min.js"
+  integrity="sha384-/Wkorl2FOOvi9PzFSf8fmiTS8SFTMOlR3mKqmOI4Rc6tra6JqJvmlssRiYqDOMjD"
+  crossorigin="anonymous"></script>
+<script>
+  microsoftTeams.app.initialize().then(() => {
+    microsoftTeams.pages.config.registerOnSaveHandler(saveEvent => {
+      const url = new URL('index.html', location.href).href;
+      microsoftTeams.pages.config
+        .setConfig({ contentUrl: url, websiteUrl: url, entityId: 'teamSchedule', suggestedDisplayName: '팀 일정' })
+        .then(() => saveEvent.notifySuccess())
+        .catch(() => saveEvent.notifyFailure('탭 설정에 실패했습니다.'));
+    });
+    microsoftTeams.pages.config.setValidityState(true);
+    microsoftTeams.app.notifySuccess();
+  });
+</script>
+</body>
+</html>
